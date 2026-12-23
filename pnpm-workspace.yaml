@@ -13,3 +13,8 @@ overrides:
   typescript: 'catalog:'
   # The bridge's version is a semver prerelease, which no '>=' range matches
   '@vue/tsconfig>typescript:peer': '*'
+minimumReleaseAgeExclude:
+  - '@capacitor/android@9.2.1'
+  - '@capacitor/cli@9.2.1'
+  - '@capacitor/core@9.2.1'
+  - '@capacitor/ios@9.2.1'

@@ -1,8 +1,10 @@
 # capacitor-biometric-auth&nbsp;&nbsp;[![npm version](https://badge.fury.io/js/@aparajita%2Fcapacitor-biometric-auth.svg)](https://badge.fury.io/js/@aparajita%2Fcapacitor-biometric-auth)
 
-This plugin for [Capacitor 8](https://capacitorjs.com) provides access to native biometry and device credentials on iOS and Android. It supports every type of biometry and every configuration option on both platforms. In addition, biometry and device credentials are simulated on the web so you can test your logic without making any changes to your code.
+This plugin for [Capacitor 9](https://capacitorjs.com) provides access to native biometry and device credentials on iOS and Android. It supports every type of biometry and every configuration option on both platforms. In addition, biometry and device credentials are simulated on the web so you can test your logic without making any changes to your code.
 
 🛑 **BREAKING CHANGES:**
+
+- If you are upgrading from a version prior to 11.0.0, please note that this plugin now requires Capacitor 9+, iOS 16+ and Android API 26+. On iOS, CocoaPods are no longer supported, only SPM. `@capacitor/app` and `@capacitor/core` are now peer dependencies, so your app must depend on both.
 
 - If you are upgrading from a version prior to 9.0.0, please note that this plugin now requires Capacitor 8+.
 
