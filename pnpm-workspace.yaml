@@ -2,3 +2,10 @@ packages:
   - demo-pods
   - demo-shared
   - demo-spm
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true
+  swiftlint: true
+  unrs-resolver: true
+patchedDependencies:
+  '@ionic/cli@7.2.1': patches/@ionic__cli@7.2.1.patch

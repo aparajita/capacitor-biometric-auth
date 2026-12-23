@@ -153,16 +153,5 @@
     "@capacitor/app": "^8.0.0",
     "@capacitor/core": "^8.0.2",
     "@capacitor/ios": "^8.0.2"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "simple-git-hooks",
-      "swiftlint",
-      "unrs-resolver"
-    ],
-    "patchedDependencies": {
-      "@ionic/cli@7.2.1": "patches/@ionic__cli@7.2.1.patch"
-    }
   }
 }
