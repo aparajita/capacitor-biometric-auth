@@ -122,13 +122,11 @@ public class BiometricAuthNative: CAPPlugin, CAPBridgedPlugin {
       DispatchQueue.main.async {
         if success {
           call.resolve()
+        } else if let policyError = error as? LAError {
+          let code = self.biometryErrorCodeMap[policyError.code.rawValue]
+          call.reject(policyError.localizedDescription, code)
         } else {
-          if let policyError = error as? LAError {
-            let code = self.biometryErrorCodeMap[policyError.code.rawValue]
-            call.reject(policyError.localizedDescription, code)
-          } else {
-            call.reject("An unknown error occurred.", self.biometryErrorCodeMap[LAError.authenticationFailed.rawValue])
-          }
+          call.reject("An unknown error occurred.", self.biometryErrorCodeMap[LAError.authenticationFailed.rawValue])
         }
       }
     }
