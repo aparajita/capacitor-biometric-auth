@@ -1,0 +1,10 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "moduleResolution": "bundler",
+    "noEmit": false,
+    "types": ["node"]
+  },
+  "include": ["*.mjs", "*.ts"]
+}

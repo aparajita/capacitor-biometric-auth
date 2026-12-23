@@ -15,10 +15,19 @@ export class BiometricAuthWeb extends BiometricAuthBase {
   private biometryIsEnrolled = false
   private deviceIsSecure = false
 
+  private hasStrongBiometry(): boolean {
+    return this.biometryTypes.some(
+      (type) =>
+        type === BiometryType.faceId ||
+        type === BiometryType.touchId ||
+        type === BiometryType.fingerprintAuthentication,
+    )
+  }
+
   // On the web, return the fake biometry set by setBiometryType().
   override async checkBiometry(): Promise<CheckBiometryResult> {
     const hasBiometry = this.biometryType !== BiometryType.none
-    const available = hasBiometry && this.biometryIsEnrolled
+    const isAvailable = hasBiometry && this.biometryIsEnrolled
     let reason = ''
     let code = BiometryErrorType.none
 
@@ -31,7 +40,7 @@ export class BiometricAuthWeb extends BiometricAuthBase {
     }
 
     return {
-      isAvailable: available,
+      isAvailable,
       strongBiometryIsAvailable:
         this.biometryIsEnrolled && this.hasStrongBiometry(),
       biometryType: this.biometryType,
@@ -40,15 +49,6 @@ export class BiometricAuthWeb extends BiometricAuthBase {
       reason,
       code,
     }
-  }
-
-  private hasStrongBiometry(): boolean {
-    return this.biometryTypes.some(
-      (type) =>
-        type === BiometryType.faceId ||
-        type === BiometryType.touchId ||
-        type === BiometryType.fingerprintAuthentication,
-    )
   }
 
   // On the web, fake authentication with a confirm dialog.
@@ -82,7 +82,9 @@ export class BiometricAuthWeb extends BiometricAuthBase {
         }
 
         throw new BiometryError('User cancelled', BiometryErrorType.userCancel)
-      } else if (result.isAvailable) {
+      }
+
+      if (result.isAvailable) {
         throw new BiometryError(
           'Device is not secure',
           BiometryErrorType.noDeviceCredential,
@@ -107,46 +109,29 @@ export class BiometricAuthWeb extends BiometricAuthBase {
 
   // Web only, used for simulating biometric authentication.
   override async setBiometryType(
-    type: BiometryType | string | Array<BiometryType | string> | undefined,
+    type: BiometryType | string | (BiometryType | string)[] | undefined,
   ): Promise<void> {
     if (type === undefined) {
       return
     }
 
-    const types = Array.isArray(type) ? type : [type]
-    this.biometryTypes = []
-    this.biometryType = BiometryType.none
+    const requested = Array.isArray(type) ? type : [type]
+    const types = requested
+      .map((value) => toBiometryType(value))
+      .filter((value) => value !== undefined)
 
-    if (types.length === 0) {
+    // Only an empty array clears the biometry, not one of invalid values.
+    if (types.length === 0 && requested.length > 0) {
       return
     }
 
-    if (isBiometryTypes(types)) {
-      this.biometryType = types[0]
-
-      if (this.biometryType !== BiometryType.none) {
-        this.biometryTypes = types
-      }
-    } else {
-      for (const [i, theType] of types.entries()) {
-        if (isBiometryType(theType)) {
-          if (this.biometryType === BiometryType.none) {
-            this.biometryTypes = []
-          } else {
-            this.biometryTypes.push(theType)
-          }
-
-          if (i === 0) {
-            this.biometryType = theType
-          }
-        }
-      }
-    }
+    this.biometryType = types[0] ?? BiometryType.none
+    this.biometryTypes = this.biometryType === BiometryType.none ? [] : types
   }
 
   // Web only, used for simulating device unlock security.
-  override async setBiometryIsEnrolled(enrolled: boolean): Promise<void> {
-    this.biometryIsEnrolled = enrolled
+  override async setBiometryIsEnrolled(isEnrolled: boolean): Promise<void> {
+    this.biometryIsEnrolled = isEnrolled
   }
 
   // Web only, used for simulating device unlock security.
@@ -155,15 +140,13 @@ export class BiometricAuthWeb extends BiometricAuthBase {
   }
 }
 
-function isBiometryType(value: string | BiometryType): value is BiometryType {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  return Object.values(BiometryType).includes(value as BiometryType)
-}
-
-function isBiometryTypes(
-  value: (string | BiometryType)[],
-): value is BiometryType[] {
-  return value.every((type) => isBiometryType(type))
+// A numeric enum object also maps each number back to its name.
+function toBiometryType(
+  value: BiometryType | string,
+): BiometryType | undefined {
+  return Object.values(BiometryType)
+    .filter((type) => typeof type === 'number')
+    .find((type) => type === value || BiometryType[type] === value)
 }
 
 /* eslint-enable @typescript-eslint/require-await */

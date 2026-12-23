@@ -13,8 +13,9 @@ function fromBaseRule(rule, options) {
     [rule]: 'off',
   }
 
-  if (rules[rule]) {
-    const baseRule = rules[rule]
+  const baseRule = rules[rule]
+
+  if (baseRule) {
     const newRuleName = `@typescript-eslint/${rule}`
     newRule[newRuleName] = options ?? baseRule
     return newRule

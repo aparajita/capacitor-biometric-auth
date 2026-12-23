@@ -38,11 +38,9 @@ Always use `pnpm` (not `npm`) and `pnpm dlx` (not `npx`).
 
 - `pnpm release` — Create release (version bump, tag, update iOS and Android versions, changelog). Never manually update version numbers.
 
-**Demo Apps:**
+**Demo App:**
 
-- `demo-pods/` — CocoaPods variant (primary)
-- `demo-spm/` — SPM variant
-- `demo-shared/` — Shared demo code
+- `demo/` — Ionic/Vue demo app (iOS uses SPM)
 
 Demo scripts are prefixed with `demo.` (e.g., `pnpm demo.dev`, `pnpm demo.ios`).
 

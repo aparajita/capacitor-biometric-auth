@@ -24,10 +24,7 @@ Not using [pnpm](https://pnpm.ios)? You owe it to yourself to give it a try. It�
 
 ### iOS
 
-This plugin can be installed via Swift Package Manager (SPM) or CocoaPods:
-
-- **Swift Package Manager (recommended):** No additional steps required. Capacitor 7+ automatically uses SPM.
-- **CocoaPods (legacy):** Still fully supported. The plugin will work with existing CocoaPods-based projects.
+This plugin is installed with Swift Package Manager (SPM), which your app’s iOS project must use. CocoaPods is not supported.
 
 👉 **IMPORTANT!!** In order to use Face ID, you must add the `NSFaceIDUsageDescription` key to your `Info.plist` file. This is a string that describes why your app needs access to Face ID. If you don't add this key, the system won't allow your app to use Face ID.
 
@@ -159,7 +156,7 @@ On Android, fingerprint, face, and iris authentication are supported. Note that 
 
 ## Demo
 
-The Ionic/Vue demo app demonstrates all of the features of this plugin. There are two variants of the demo, one which uses CocoaPods (demo-pods) and one which uses Swift Package Manager (demo-spm). Of course, CocoaPods and Swift Package Manager only apply to iOS. In both demos, the Android version is identical.
+The Ionic/Vue demo app in `demo/` demonstrates all of the features of this plugin.
 
 ### Installation
 
@@ -167,46 +164,43 @@ The Ionic/Vue demo app demonstrates all of the features of this plugin. There ar
 
 ```shell
 # Clone the github repo and install dependencies
-git clone https://github.com/aparajita/capacitor-secure-storage.git
-cd capacitor-secure-storage
+git clone https://github.com/aparajita/capacitor-biometric-auth.git
+cd capacitor-biometric-auth
 pnpm install -r
 ```
 
 ### Running
 
-Before running either of the demos, you must build the plugin first, as the demos reference a local build of the plugin.
+Before running the demo, you must build the plugin first, as the demo references a local build of the plugin.
 
 ```shell
 pnpm build
 ```
 
-From the root directory, you can run the demos using:
+From the root directory, you can run the demo using:
 
 iOS:
 
 ```shell
-pnpm demo.pods.ios
-pnpm demo.spm.ios
+pnpm demo.ios
 ```
 
 Android:
 
 ```shell
-pnpm demo.pods.android
-pnpm demo.spm.android
+pnpm demo.android
 ```
 
 Web:
 
 ```shell
-pnpm demo.pods.browser
-pnpm demo.spm.browser
+pnpm demo.browser
 ```
 
 You can also run commands from within the demo directory:
 
 ```shell
-cd demo-pods # or cd demo-spm
+cd demo
 pnpm ios
 pnpm android
 pnpm dev

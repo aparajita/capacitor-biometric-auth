@@ -11,6 +11,7 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "outDir": "dist/esm",
+    "rootDir": "src",
     "resolveJsonModule": true,
     "strict": true,
     "target": "es2017"

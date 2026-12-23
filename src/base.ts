@@ -17,13 +17,13 @@ export abstract class BiometricAuthBase
 {
   // Web only, used for simulating biometric authentication.
   abstract setBiometryType(
-    type: BiometryType | string | Array<BiometryType | string> | undefined,
+    type: BiometryType | string | (BiometryType | string)[] | undefined,
   ): Promise<void>
 
   abstract checkBiometry(): Promise<CheckBiometryResult>
 
   // Web only, used for simulating biometry enrollment.
-  abstract setBiometryIsEnrolled(enrolled: boolean): Promise<void>
+  abstract setBiometryIsEnrolled(isEnrolled: boolean): Promise<void>
 
   // Web only, used for simulating device security.
   abstract setDeviceIsSecure(isSecure: boolean): Promise<void>

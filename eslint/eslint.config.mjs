@@ -10,10 +10,11 @@ import {
 import prettier from 'eslint-config-prettier/flat'
 
 import oxlint from 'eslint-plugin-oxlint'
+import * as regexp from 'eslint-plugin-regexp'
 import unicorn from 'eslint-plugin-unicorn'
 import pluginVue from 'eslint-plugin-vue'
 import globals from 'globals'
-import neostandard from 'neostandard'
+import { neostandard } from 'neostandard'
 
 import baseConfig from './eslint-base-config.mjs'
 import importConfig from './eslint-import-config.mjs'
@@ -30,10 +31,11 @@ const defaultExport = defineConfigWithVueTs(
   },
   eslintComments.recommended,
   neostandard({
-    files: ['**/*.{js,cjs,mjs}'],
+    files: ['**/*.{js,cjs,mjs,ts,vue}'],
     ts: false,
   }),
-  unicorn.configs['flat/recommended'],
+  unicorn.configs.recommended,
+  regexp.configs.recommended,
 
   // Node.js Configuration
   {

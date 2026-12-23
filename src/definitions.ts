@@ -192,6 +192,7 @@ export function isBiometryErrorType(
  * `authenticate()` throws instances of this class.
  */
 export class BiometryError extends Error {
+  // eslint-disable-next-line unicorn/custom-error-definition -- the public signature is (message, code)
   constructor(
     message: string,
     public code: BiometryErrorType,
@@ -311,7 +312,7 @@ export interface BiometricAuthPlugin extends WebPlugin {
    * is passed and it isn't a valid value, nothing happens.
    */
   setBiometryType: (
-    type: BiometryType | string | Array<BiometryType | string> | undefined,
+    type: BiometryType | string | (BiometryType | string)[] | undefined,
   ) => Promise<void>
 
   /**

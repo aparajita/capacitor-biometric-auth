@@ -9,6 +9,10 @@ const config = {
     // Ionic uses a `slot` attribute on its components, which vue thinks is
     // the deprecated `slot` attribute for slots. This causes false positives.
     'vue/no-deprecated-slot-attribute': 'off',
+
+    // Top-level variables in <script setup> are per component instance,
+    // which the rule mistakes for module state.
+    'unicorn/no-top-level-assignment-in-function': 'off',
   },
 }
 

@@ -1,9 +1,24 @@
-// This config only defines the rules for the import plugin that are either
-// not defined or are different from the base neostandard config.
-
+import eslintPluginImportX from 'eslint-plugin-import-x'
 import eslintPluginRequireJsExtension from 'eslint-plugin-require-js-extension'
 
 const configs = [
+  {
+    name: 'import-x/base',
+    plugins: {
+      'import-x': eslintPluginImportX,
+    },
+    rules: {
+      'import-x/export': 'error',
+      'import-x/first': 'error',
+      'import-x/no-absolute-path': [
+        'error',
+        { esmodule: true, commonjs: true, amd: false },
+      ],
+      'import-x/no-duplicates': 'error',
+      'import-x/no-named-default': 'error',
+      'import-x/no-webpack-loader-syntax': 'error',
+    },
+  },
   {
     name: 'import-x/override',
     files: ['**/*.{mjs,ts,vue}'],
@@ -16,6 +31,7 @@ const configs = [
       'import-x/resolver': {
         typescript: {
           alwaysTryTypes: true,
+          noWarnOnMultipleProjects: true,
           project: ['tsconfig.json', 'demo/tsconfig.json'],
         },
         node: true,

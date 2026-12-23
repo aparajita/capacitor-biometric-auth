@@ -10,13 +10,13 @@ export default defineConfig({
       name: 'capacitorBiometricAuth',
       globals: {
         '@capacitor/core': 'capacitorExports',
-        '@capacitor/app': 'app',
+        '@capacitor/app': 'capacitorApp',
       },
       sourcemap: Boolean(process.env.SOURCE_MAP),
       inlineDynamicImports: true,
     },
     {
-      file: 'dist/plugin.cjs.js',
+      file: 'dist/plugin.cjs',
       format: 'cjs',
       sourcemap: Boolean(process.env.SOURCE_MAP),
       inlineDynamicImports: true,
