@@ -1,11 +1,11 @@
 import { BiometricAuthBase } from './base.js'
+import { getBiometryName } from './biometry-names.js'
 import type { AuthenticateOptions, CheckBiometryResult } from './definitions.js'
 import {
   BiometryError,
   BiometryErrorType,
   BiometryType,
 } from './definitions.js'
-import { getBiometryName } from './web-utils.js'
 
 /* eslint-disable @typescript-eslint/require-await */
 

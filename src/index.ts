@@ -18,5 +18,5 @@ const proxy = registerPlugin<BiometricAuthPlugin>('BiometricAuthNative', {
 })
 
 export * from './definitions.js'
-export * from './web-utils.js'
+export * from './biometry-names.js'
 export { proxy as BiometricAuth }
