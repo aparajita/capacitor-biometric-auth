@@ -278,7 +278,7 @@ Check to see what biometry type (if any) is available.
 setBiometryType(type: BiometryType | string | Array<BiometryType | string> | undefined) => Promise<void>
 ```
 
-web only<br><br>On the web, this method allows you to dynamically simulate different types of biometry. You may either pass <a href="#biometrytype">`BiometryType`</a> enums or the string names of the <a href="#biometrytype">`BiometryType`</a> enums. If undefined or a string is passed and it isn't a valid value, nothing happens.
+web only<br><br>On the web, this method allows you to dynamically simulate different types of biometry. You may either pass <a href="#biometrytype">`BiometryType`</a> enums or the string names of the <a href="#biometrytype">`BiometryType`</a> enums. If undefined or a string is passed and it isn't a valid value, nothing happens. Pass `BiometryType.none` or an empty array to simulate no biometry. In an array with other types, `BiometryType.none` is ignored.
 
 | Param | Type                                                                                                         |
 | :---- | :----------------------------------------------------------------------------------------------------------- |
@@ -289,14 +289,14 @@ web only<br><br>On the web, this method allows you to dynamically simulate diffe
 ### setBiometryIsEnrolled(...)
 
 ```typescript
-setBiometryIsEnrolled(isSecure: boolean) => Promise<void>
+setBiometryIsEnrolled(isEnrolled: boolean) => Promise<void>
 ```
 
 web only<br><br>On the web, this method allows you to dynamically simulate whether or not the user has enrolled in biometry.
 
-| Param    | Type    |
-| :------- | :------ |
-| isSecure | boolean |
+| Param      | Type    |
+| :--------- | :------ |
+| isEnrolled | boolean |
 
 ---
 

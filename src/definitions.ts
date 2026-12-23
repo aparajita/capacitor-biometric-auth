@@ -275,7 +275,7 @@ export interface CheckBiometryResult {
    * On iOS, this will always be the same as `reason`, since all biometry
    * on iOS is strong.
    */
-  strongReason?: string
+  strongReason: string
 
   /**
    * If strong biometry is not available, the error code will be
@@ -286,7 +286,7 @@ export interface CheckBiometryResult {
    * On iOS, this will always be the same as `code`, since all biometry
    * on iOS is strong.
    */
-  strongCode?: BiometryErrorType
+  strongCode: BiometryErrorType
 }
 
 /**
@@ -309,7 +309,9 @@ export interface BiometricAuthPlugin extends WebPlugin {
    * On the web, this method allows you to dynamically simulate
    * different types of biometry. You may either pass `BiometryType` enums
    * or the string names of the `BiometryType` enums. If undefined or a string
-   * is passed and it isn't a valid value, nothing happens.
+   * is passed and it isn't a valid value, nothing happens. Pass
+   * `BiometryType.none` or an empty array to simulate no biometry. In an array
+   * with other types, `BiometryType.none` is ignored.
    */
   setBiometryType: (
     type: BiometryType | string | (BiometryType | string)[] | undefined,
@@ -321,7 +323,7 @@ export interface BiometricAuthPlugin extends WebPlugin {
    * On the web, this method allows you to dynamically simulate whether or not
    * the user has enrolled in biometry.
    */
-  setBiometryIsEnrolled: (isSecure: boolean) => Promise<void>
+  setBiometryIsEnrolled: (isEnrolled: boolean) => Promise<void>
 
   /**
    * web only

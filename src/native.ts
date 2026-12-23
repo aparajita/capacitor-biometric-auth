@@ -62,7 +62,7 @@ export class BiometricAuthNative extends BiometricAuthBase {
 
   // Web only, used for simulating biometry enrollment.
   override async setBiometryIsEnrolled(_isEnrolled: boolean): Promise<void> {
-    console.warn('setBiometryEnrolled() is web only')
+    console.warn('setBiometryIsEnrolled() is web only')
   }
 
   // Web only, used for simulating device security.

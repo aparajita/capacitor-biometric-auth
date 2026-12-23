@@ -9,8 +9,12 @@ import {
 
 /* eslint-disable @typescript-eslint/require-await */
 
+interface Unavailability {
+  reason: string
+  code: BiometryErrorType
+}
+
 export class BiometricAuthWeb extends BiometricAuthBase {
-  private biometryType = BiometryType.none
   private biometryTypes: BiometryType[] = []
   private biometryIsEnrolled = false
   private deviceIsSecure = false
@@ -24,30 +28,39 @@ export class BiometricAuthWeb extends BiometricAuthBase {
     )
   }
 
-  // On the web, return the fake biometry set by setBiometryType().
-  override async checkBiometry(): Promise<CheckBiometryResult> {
-    const hasBiometry = this.biometryType !== BiometryType.none
-    const isAvailable = hasBiometry && this.biometryIsEnrolled
-    let reason = ''
-    let code = BiometryErrorType.none
-
-    if (!hasBiometry) {
-      reason = 'No biometry is available'
-      code = BiometryErrorType.biometryNotAvailable
-    } else if (!this.biometryIsEnrolled) {
-      reason = 'Biometry is not enrolled'
-      code = BiometryErrorType.biometryNotEnrolled
+  private availability(isSupported: boolean): Unavailability {
+    if (!isSupported) {
+      return {
+        reason: 'No biometry is available',
+        code: BiometryErrorType.biometryNotAvailable,
+      }
     }
 
+    if (!this.biometryIsEnrolled) {
+      return {
+        reason: 'Biometry is not enrolled',
+        code: BiometryErrorType.biometryNotEnrolled,
+      }
+    }
+
+    return { reason: '', code: BiometryErrorType.none }
+  }
+
+  // On the web, return the fake biometry set by setBiometryType().
+  override async checkBiometry(): Promise<CheckBiometryResult> {
+    const weak = this.availability(this.biometryTypes.length > 0)
+    const strong = this.availability(this.hasStrongBiometry())
+
     return {
-      isAvailable,
-      strongBiometryIsAvailable:
-        this.biometryIsEnrolled && this.hasStrongBiometry(),
-      biometryType: this.biometryType,
+      isAvailable: weak.code === BiometryErrorType.none,
+      strongBiometryIsAvailable: strong.code === BiometryErrorType.none,
+      biometryType: this.biometryTypes[0] ?? BiometryType.none,
       biometryTypes: this.biometryTypes,
       deviceIsSecure: this.deviceIsSecure,
-      reason,
-      code,
+      reason: weak.reason,
+      code: weak.code,
+      strongReason: strong.reason,
+      strongCode: strong.code,
     }
   }
 
@@ -84,7 +97,7 @@ export class BiometricAuthWeb extends BiometricAuthBase {
         throw new BiometryError('User cancelled', BiometryErrorType.userCancel)
       }
 
-      if (result.isAvailable) {
+      if (!result.isAvailable) {
         throw new BiometryError(
           'Device is not secure',
           BiometryErrorType.noDeviceCredential,
@@ -125,11 +138,10 @@ export class BiometricAuthWeb extends BiometricAuthBase {
       return
     }
 
-    this.biometryType = types[0] ?? BiometryType.none
-    this.biometryTypes = this.biometryType === BiometryType.none ? [] : types
+    this.biometryTypes = types.filter((value) => value !== BiometryType.none)
   }
 
-  // Web only, used for simulating device unlock security.
+  // Web only, used for simulating biometry enrollment.
   override async setBiometryIsEnrolled(isEnrolled: boolean): Promise<void> {
     this.biometryIsEnrolled = isEnrolled
   }
