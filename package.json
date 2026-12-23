@@ -1,6 +1,6 @@
 {
   "name": "@aparajita/capacitor-biometric-auth",
-  "version": "10.0.0",
+  "version": "11.0.0",
   "description": "Provides access to the native biometric auth & device security APIs for Capacitor 9+ apps",
   "author": "Aparajita Fishman",
   "license": "MIT",

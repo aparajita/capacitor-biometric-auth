@@ -2,6 +2,56 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [11.0.0](https://github.com/aparajita/capacitor-biometric-auth/compare/v10.0.0...v11.0.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+* upgrade to Capacitor 9
+
+### Features
+
+* drop CocoaPods support and consolidate the demo apps ([9ec9da6](https://github.com/aparajita/capacitor-biometric-auth/commit/9ec9da6816921ece0f780d4d49d1ca592701a3f6))
+* upgrade to Capacitor 9 ([f1fbfe5](https://github.com/aparajita/capacitor-biometric-auth/commit/f1fbfe598220dd7e49ad92546ab7ac8491f9a17a))
+
+### Bug Fixes
+
+* commit the demo's capacitor-ios symlink ([9a62acf](https://github.com/aparajita/capacitor-biometric-auth/commit/9a62acfa82c5ecea582ff870d6f0bf25f2f71449))
+* correct the Android prompt title and error message ([2479d71](https://github.com/aparajita/capacitor-biometric-auth/commit/2479d7170b0f0f1dcdffdbafc8d0bade18ec486b))
+* correct the demo's biometry selection and error display ([966e12a](https://github.com/aparajita/capacitor-biometric-auth/commit/966e12a5d79717142564de2b33878290f16d429b))
+* correct the web simulation ([6e423d2](https://github.com/aparajita/capacitor-biometric-auth/commit/6e423d2414d885bef830cf03fb945237e355de85))
+* detect biometry on Android 9 and older ([f6118eb](https://github.com/aparajita/capacitor-biometric-auth/commit/f6118eb826a283cd35bbbc239b94580f76939db7)), closes [#61](https://github.com/aparajita/capacitor-biometric-auth/issues/61)
+* enforce the lint rules that the ESLint config dropped ([c54533e](https://github.com/aparajita/capacitor-biometric-auth/commit/c54533e1edff638847e7eba2dd6dfa14f8c6384f))
+* prevent an iOS Face ID crash and correct reported values ([b1e6d27](https://github.com/aparajita/capacitor-biometric-auth/commit/b1e6d27759332cec5402ca7f896f7f52b255a7d4))
+* show an error page in the demo when the WebView is too old ([845f23c](https://github.com/aparajita/capacitor-biometric-auth/commit/845f23c7b234c0a3b405d47409aa82af75c2c988))
+
+### Maintenance
+
+* always use serena ([dbe4b0c](https://github.com/aparajita/capacitor-biometric-auth/commit/dbe4b0cb873495fafcdb333dc9298d38259b8131))
+* clear the development dependency audit advisories ([2b5dab6](https://github.com/aparajita/capacitor-biometric-auth/commit/2b5dab6db1cef56a3536ddebdc9c692e5e141f20))
+* consolidate READMEs ([a82aaea](https://github.com/aparajita/capacitor-biometric-auth/commit/a82aaea809fa4b5c8885b3825b2d170d832b053d))
+* hoist shared config ([eb3b9f4](https://github.com/aparajita/capacitor-biometric-auth/commit/eb3b9f4999ad6427abda91bf9be06b464f343adb))
+* install ionic cli locally, patch pnpm bug ([95d228a](https://github.com/aparajita/capacitor-biometric-auth/commit/95d228a2fa67080d2f011666d2851bf3b502aec5))
+* ionic config can be shared ([207c310](https://github.com/aparajita/capacitor-biometric-auth/commit/207c3102abfadffd2025cd0249137b476e265662))
+* lint ([5eeeb1a](https://github.com/aparajita/capacitor-biometric-auth/commit/5eeeb1a6df171abd204f7384d56497b2114c49e8))
+* migration is done ([ff17996](https://github.com/aparajita/capacitor-biometric-auth/commit/ff1799661de819c985c03c0b3b81e14b202d98d7))
+* missed a commit ([8775f15](https://github.com/aparajita/capacitor-biometric-auth/commit/8775f15440af5b19acde8e6046fef1d3723e6cb8))
+* move lint rules that need no type info from ESLint to oxlint ([82317ed](https://github.com/aparajita/capacitor-biometric-auth/commit/82317ed0c72d76e6dfb7008a076a215f06c7f4d8))
+* move pnpm settings to pnpm-workspace.yaml ([76368ab](https://github.com/aparajita/capacitor-biometric-auth/commit/76368ab85e583b6fa4653476dab87f433efce955))
+* serena-agent updated ([118c246](https://github.com/aparajita/capacitor-biometric-auth/commit/118c2463530a0547233bb3dc1ad1107342f3e4b7))
+* trim root CLAUDE.md, remove duplication with subdirectory files ([5f7cdd7](https://github.com/aparajita/capacitor-biometric-auth/commit/5f7cdd7c798e8eaf3acd563dadab473a9e58ac6c))
+* update deps ([0d9998f](https://github.com/aparajita/capacitor-biometric-auth/commit/0d9998fc163817ce014e4abbf8e6b92b543e0eed))
+
+### Docs
+
+* correct the note on addResumeListener() ([e6959ad](https://github.com/aparajita/capacitor-biometric-auth/commit/e6959ad4ac392d6072edabb78d85a00bb35564a8))
+
+### Refactoring
+
+* give the enums shared with native code explicit values ([e69878f](https://github.com/aparajita/capacitor-biometric-auth/commit/e69878f5902356e3dfb4131ffb722a5a7c1b83c7))
+* prefix the Android resource names ([42246cd](https://github.com/aparajita/capacitor-biometric-auth/commit/42246cdfdd2b3142d33b19b1adb8042432b0471f))
+* remove mutable statics and dead code from the Android plugin ([db68e3c](https://github.com/aparajita/capacitor-biometric-auth/commit/db68e3c50eef39f05dca1e80da9bae14c7362b17))
+* rename web-utils to biometry-names ([a07836c](https://github.com/aparajita/capacitor-biometric-auth/commit/a07836ccb64b324f383c85fadc894b99c115ddaa))
+
 ## [10.0.0](https://github.com/aparajita/capacitor-biometric-auth/compare/v9.1.2...v10.0.0) (2026-02-09)
 
 
