@@ -97,10 +97,10 @@ public class BiometricAuthNative extends Plugin {
 
     Integer value = call.getInt(
       "androidBiometryStrength",
-      BiometryStrength.WEAK.ordinal()
+      BiometryStrength.WEAK.getValue()
     );
 
-    if (value != null && value == BiometryStrength.STRONG.ordinal()) {
+    if (value != null && value == BiometryStrength.STRONG.getValue()) {
       authenticator = BiometricManager.Authenticators.BIOMETRIC_STRONG;
     }
 

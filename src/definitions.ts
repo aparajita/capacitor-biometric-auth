@@ -6,44 +6,48 @@ import type { PluginListenerHandle, WebPlugin } from '@capacitor/core'
  * The type of biometry supported by the device.
  */
 export enum BiometryType {
-  none,
+  // The native code sends these numbers: Android from its own BiometryType enum,
+  // iOS from the raw values of LABiometryType. Do not renumber them.
+  none = 0,
 
   /**
    * iOS Touch ID
    */
-  touchId,
+  touchId = 1,
 
   /**
    * iOS Face ID
    */
-  faceId,
+  faceId = 2,
 
   /**
    * Android fingerprint authentication
    */
-  fingerprintAuthentication,
+  fingerprintAuthentication = 3,
 
   /**
    * Android face authentication
    */
-  faceAuthentication,
+  faceAuthentication = 4,
 
   /**
    * Android iris authentication
    */
-  irisAuthentication,
+  irisAuthentication = 5,
 }
 
 export enum AndroidBiometryStrength {
+  // Android's BiometryStrength enum matches these numbers. Do not renumber them.
+
   /**
    * `authenticate()` will present any available biometry.
    */
-  weak,
+  weak = 0,
 
   /**
    * `authenticate()` will only present strong biometry.
    */
-  strong,
+  strong = 1,
 }
 
 export interface AuthenticateOptions {
