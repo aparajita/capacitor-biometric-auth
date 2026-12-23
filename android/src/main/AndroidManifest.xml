@@ -4,8 +4,8 @@
     <application>
       <activity
         android:name=".AuthActivity"
-        android:label="@string/title_activity_auth_activity"
-        android:theme="@style/AppTheme.Transparent"/>
+        android:label="@string/biometric_auth_activity_title"
+        android:theme="@style/BiometricAuthTransparent"/>
     </application>
 
 </manifest>
