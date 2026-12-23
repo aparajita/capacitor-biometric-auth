@@ -26,9 +26,11 @@ BiometricPrompt's builder requires a non-null, non-empty title. The plugin falls
 
 ## NPE Guard in Error Code Mapping
 
-If Android returns an error code not in `biometryErrorCodeMap`, `HashMap.get()` returns `null`. The plugin guards against this with a fallback to "systemCancel" (in `authenticateResult`) or "biometryNotAvailable" (in `checkBiometry`).
+If Android returns an error code not in `biometryErrorCodeMap`, `HashMap.get()` returns `null`. `authenticateResult` guards against this with a fallback to "systemCancel".
 
-**NEVER remove the NPE guards. They fix a real production crash (commit 3f6a956).**
+The map holds `BiometricPrompt.ERROR_*` codes only. `checkBiometry` gets `BiometricManager` codes, a different family, which `setReasonAndCode` maps in its own `switch` with "biometryNotAvailable" as the default.
+
+**NEVER remove the NPE guard. It fixes a real production crash (commit 3f6a956).**
 
 ## Crash Prevention Guards
 

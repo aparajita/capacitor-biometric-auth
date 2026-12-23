@@ -354,6 +354,11 @@ export interface BiometricAuthPlugin extends WebPlugin {
    * after which the user will have to wait the system-defined length of time
    * before being allowed to authenticate again.
    *
+   * On Android, if the user has blocked the sensor in the system privacy
+   * settings, for example by turning off camera access on a device that uses
+   * face authentication, `authenticate()` will reject with a
+   * `BiometryErrorType` of `biometryNotAvailable`.
+   *
    * @rejects {BiometryError}
    */
   authenticate: (options?: AuthenticateOptions) => Promise<void>

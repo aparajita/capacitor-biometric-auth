@@ -45,7 +45,6 @@ public class BiometricAuthNative extends Plugin {
 
   static {
     biometryErrorCodeMap = new HashMap<>();
-    biometryErrorCodeMap.put(BiometricManager.BIOMETRIC_SUCCESS, "");
     biometryErrorCodeMap.put(BiometricPrompt.ERROR_CANCELED, "systemCancel");
     biometryErrorCodeMap.put(
       BiometricPrompt.ERROR_HW_NOT_PRESENT,
@@ -72,7 +71,19 @@ public class BiometricAuthNative extends Plugin {
       BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL,
       "noDeviceCredential"
     );
+    biometryErrorCodeMap.put(
+      BiometricPrompt.ERROR_NOT_ENABLED_FOR_APPS,
+      "biometryNotAvailable"
+    );
     biometryErrorCodeMap.put(BiometricPrompt.ERROR_NO_SPACE, "systemCancel");
+    biometryErrorCodeMap.put(
+      BiometricPrompt.ERROR_SECURITY_UPDATE_REQUIRED,
+      "biometryNotAvailable"
+    );
+    biometryErrorCodeMap.put(
+      BiometricPrompt.ERROR_SENSOR_PRIVACY_ENABLED,
+      "biometryNotAvailable"
+    );
     biometryErrorCodeMap.put(BiometricPrompt.ERROR_TIMEOUT, "systemCancel");
     biometryErrorCodeMap.put(
       BiometricPrompt.ERROR_UNABLE_TO_PROCESS,
@@ -176,18 +187,28 @@ public class BiometricAuthNative extends Plugin {
     JSObject result
   ) {
     String reason = "";
+    String errorCode = "biometryNotAvailable";
 
     switch (canAuthenticateResult) {
       case BiometricManager.BIOMETRIC_SUCCESS:
+        errorCode = "";
         break;
       case BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE:
         reason = "Biometry hardware is present, but currently unavailable.";
         break;
       case BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED:
         reason = "The user does not have any biometrics enrolled.";
+        errorCode = "biometryNotEnrolled";
         break;
       case BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE:
         reason = "There is no biometric hardware on this device.";
+        break;
+      case BiometricManager.BIOMETRIC_ERROR_LOCKOUT:
+        reason = "Biometry is locked out because of too many failed attempts.";
+        errorCode = "biometryLockout";
+        break;
+      case BiometricManager.BIOMETRIC_ERROR_NOT_ENABLED_FOR_APPS:
+        reason = "The user has not enabled biometry for use by apps.";
         break;
       case BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED:
         reason =
@@ -200,12 +221,6 @@ public class BiometricAuthNative extends Plugin {
       case BiometricManager.BIOMETRIC_STATUS_UNKNOWN:
         reason = "Unable to determine whether the user can authenticate.";
         break;
-    }
-
-    String errorCode = biometryErrorCodeMap.get(canAuthenticateResult);
-
-    if (errorCode == null) {
-      errorCode = "biometryNotAvailable";
     }
 
     result.put(strong ? "strongReason" : "reason", reason);
