@@ -334,7 +334,7 @@ Prompt the user for authentication. If authorization fails for any reason, the p
 addResumeListener(listener: ResumeListener) => Promise<PluginListenerHandle>
 ```
 
-Register a function that will be called when the app resumes. The function will be passed the result of `checkBiometry()`.<br><br>👉 **NOTE:** checkBiometry() must be called at least once before calling this method.
+Register a function that will be called when the app resumes. The function will be passed the result of `checkBiometry()`.<br><br>👉 **NOTE:** The function is not called when it is registered. To get the initial state, call `checkBiometry()`.
 
 | Param    | Type                                         |
 | :------- | :------------------------------------------- |

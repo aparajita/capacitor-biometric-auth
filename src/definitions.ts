@@ -370,8 +370,8 @@ export interface BiometricAuthPlugin extends WebPlugin {
    * Register a function that will be called when the app resumes.
    * The function will be passed the result of `checkBiometry()`.
    *
-   * 👉 **NOTE:** checkBiometry() must be called at least once
-   * before calling this method.
+   * 👉 **NOTE:** The function is not called when it is registered.
+   * To get the initial state, call `checkBiometry()`.
    */
   addResumeListener: (listener: ResumeListener) => Promise<PluginListenerHandle>
 }
