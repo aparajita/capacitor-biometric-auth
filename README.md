@@ -391,14 +391,14 @@ The signature of the callback passed to `addResumeListener()`.
 
 #### BiometryType
 
-| Members                   | Description                        |
-| :------------------------ | :--------------------------------- |
-| none                      |                                    |
-| touchId                   | iOS Touch ID                       |
-| faceId                    | iOS Face ID                        |
-| fingerprintAuthentication | Android fingerprint authentication |
-| faceAuthentication        | Android face authentication        |
-| irisAuthentication        | Android iris authentication        |
+| Members                   | Description                                                                         |
+| :------------------------ | :---------------------------------------------------------------------------------- |
+| none                      |                                                                                     |
+| touchId                   | iOS Touch ID                                                                        |
+| faceId                    | iOS Face ID. Also reported for Optic ID, when an iPad app runs on Apple Vision Pro. |
+| fingerprintAuthentication | Android fingerprint authentication                                                  |
+| faceAuthentication        | Android face authentication                                                         |
+| irisAuthentication        | Android iris authentication                                                         |
 
 #### BiometryErrorType
 

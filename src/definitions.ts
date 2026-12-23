@@ -16,7 +16,8 @@ export enum BiometryType {
   touchId = 1,
 
   /**
-   * iOS Face ID
+   * iOS Face ID. Also reported for Optic ID, when an iPad app runs
+   * on Apple Vision Pro.
    */
   faceId = 2,
 

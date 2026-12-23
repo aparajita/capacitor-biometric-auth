@@ -2,7 +2,6 @@ import Capacitor
 import Foundation
 import LocalAuthentication
 
-private let kReason = "reason"
 private let kMissingFaceIDUsageEntry = "The device supports Face ID, but NSFaceIDUsageDescription is not in Info.plist."
 
 @objc(BiometricAuthNative)
@@ -40,19 +39,13 @@ public class BiometricAuthNative: CAPPlugin, CAPBridgedPlugin {
     var reason = ""
     var errorCode = ""
 
-    if available, context.biometryType == .faceID {
-      // The system may report that biometry is available, but if the type is Face ID
-      // and the developer forgot to add NSFaceIDUsageDescription to Info.plist,
-      // calls to evaluatePolicy() will crash.
-      let entry = Bundle.main.infoDictionary?["NSFaceIDUsageDescription"] as? String
-
-      if entry == nil {
+    if available {
+      if isMissingFaceIDUsageEntry(context) {
         available = false
         reason = kMissingFaceIDUsageEntry
         errorCode = biometryErrorCodeMap[LAError.biometryNotAvailable.rawValue] ?? ""
       }
-    } else if !available,
-              let error = availableError {
+    } else if let error = availableError {
       // If we get a reason from the system, return it
       reason = error.localizedDescription
 
@@ -63,16 +56,17 @@ public class BiometricAuthNative: CAPPlugin, CAPBridgedPlugin {
       errorCode = biometryErrorCodeMap[error.code] ?? biometryErrorCodeMap[LAError.biometryNotAvailable.rawValue] ?? ""
     }
 
+    let biometryType = reportedBiometryType(context)
     var types = JSArray()
 
-    if context.biometryType != LABiometryType.none {
-      types.append(context.biometryType.rawValue)
+    if biometryType != .none {
+      types.append(biometryType.rawValue)
     }
 
     call.resolve([
       "isAvailable": available,
       "strongBiometryIsAvailable": available,
-      "biometryType": context.biometryType.rawValue,
+      "biometryType": biometryType.rawValue,
       "biometryTypes": types,
       "deviceIsSecure": deviceIsSecure,
       "reason": reason,
@@ -83,17 +77,34 @@ public class BiometricAuthNative: CAPPlugin, CAPBridgedPlugin {
   }
 
   /**
-   * Prompt the user for authentication.
-   *
-   * @param {BiometricOptions} options
-   * @returns {Promise<void>}
-   * @rejects {BiometricResultError}
+   * The raw value of Optic ID is the number that the plugin's BiometryType enum
+   * uses for Android face authentication, so Optic ID is reported as Face ID.
+   */
+  private func reportedBiometryType(_ context: LAContext) -> LABiometryType {
+    if #available(iOS 17.0, *), context.biometryType == .opticID {
+      return .faceID
+    }
+
+    return context.biometryType
+  }
+
+  /**
+   * True if evaluatePolicy() would present Face ID without NSFaceIDUsageDescription
+   * in the app's Info.plist. The system kills an app that does that.
+   * biometryType is only set once canEvaluatePolicy() has been called on the context.
+   */
+  private func isMissingFaceIDUsageEntry(_ context: LAContext) -> Bool {
+    context.biometryType == .faceID && Bundle.main.infoDictionary?["NSFaceIDUsageDescription"] as? String == nil
+  }
+
+  /**
+   * Plugin call internalAuthenticate()
    */
   @objc func internalAuthenticate(_ call: CAPPluginCall) {
     var reason: String
 
     // The reason must be non-nil and non-empty, otherwise evaluatePolicy() crashes.
-    if let option = call.getString(kReason),
+    if let option = call.getString("reason"),
        !option.isEmpty {
       reason = option
     } else {
@@ -101,9 +112,15 @@ public class BiometricAuthNative: CAPPlugin, CAPBridgedPlugin {
     }
 
     let context = LAContext()
+
+    if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil),
+       isMissingFaceIDUsageEntry(context) {
+      call.reject(kMissingFaceIDUsageEntry, biometryErrorCodeMap[LAError.biometryNotAvailable.rawValue])
+      return
+    }
+
     context.localizedFallbackTitle = call.getString("iosFallbackTitle")
     context.localizedCancelTitle = call.getString("cancelTitle")
-    context.touchIDAuthenticationAllowableReuseDuration = 0
 
     let allowDeviceCredential = call.getBool("allowDeviceCredential") ?? false
     let policy: LAPolicy = allowDeviceCredential ? .deviceOwnerAuthentication : .deviceOwnerAuthenticationWithBiometrics
@@ -122,11 +139,10 @@ public class BiometricAuthNative: CAPPlugin, CAPBridgedPlugin {
       DispatchQueue.main.async {
         if success {
           call.resolve()
-        } else if let policyError = error as? LAError {
-          let code = self.biometryErrorCodeMap[policyError.code.rawValue]
-          call.reject(policyError.localizedDescription, code)
         } else {
-          call.reject("An unknown error occurred.", self.biometryErrorCodeMap[LAError.authenticationFailed.rawValue])
+          let policyError = error as? LAError
+          let code = policyError.flatMap { self.biometryErrorCodeMap[$0.code.rawValue] }
+          call.reject(policyError?.localizedDescription ?? "An unknown error occurred.", code ?? "systemCancel")
         }
       }
     }
