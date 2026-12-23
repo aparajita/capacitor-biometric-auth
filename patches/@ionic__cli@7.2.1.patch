@@ -1,3 +1,68 @@
+diff --git a/commands/start.js b/commands/start.js
+index 0d5249aa6af0bdbe2f9cad6d82687876317769d2..26b149bb1c539ba6f84e3ee8d9b9f78db140a180 100644
+--- a/commands/start.js
++++ b/commands/start.js
+@@ -758,14 +758,13 @@ Use the ${(0, color_1.input)('--type')} option to start projects using a differe
+         }
+     }
+     async downloadStarterTemplate(projectDir, starterTemplate) {
+-        const { createRequest, download } = await Promise.resolve().then(() => tslib_1.__importStar(require('../lib/utils/http')));
+-        const { tar } = await Promise.resolve().then(() => tslib_1.__importStar(require('../lib/utils/archive')));
++        const { createRequest } = await Promise.resolve().then(() => tslib_1.__importStar(require('../lib/utils/http')));
++        const { downloadAndExtract } = await Promise.resolve().then(() => tslib_1.__importStar(require('../lib/utils/archive')));
+         const tasks = this.createTaskChain();
+         const task = tasks.next(`Downloading and extracting ${(0, color_1.input)(starterTemplate.name.toString())} starter`);
+         debug('Tar extraction created for %s', projectDir);
+-        const ws = tar.extract({ cwd: projectDir });
+         const { req } = await createRequest('GET', starterTemplate.archive, this.env.config.getHTTPConfig());
+-        await download(req, ws, {
++        await downloadAndExtract(req, projectDir, {
+             progress: (loaded, total) => task.progress(loaded, total),
+         });
+         tasks.end();
+diff --git a/lib/integrations/cordova/index.js b/lib/integrations/cordova/index.js
+index c73c5e9868bbd7deea0b78ff5a48807b6dd174d7..fb195d30cd6bf5a9cf992ac27967e6deea2597bd 100644
+--- a/lib/integrations/cordova/index.js
++++ b/lib/integrations/cordova/index.js
+@@ -45,8 +45,8 @@ class Integration extends __1.BaseIntegration {
+         };
+         const onFileCreate = handlers.onFileCreate ? handlers.onFileCreate : lodash.noop;
+         const conflictHandler = handlers.conflictHandler ? handlers.conflictHandler : async () => false;
+-        const { createRequest, download } = await Promise.resolve().then(() => tslib_1.__importStar(require('../../utils/http')));
+-        const { tar } = await Promise.resolve().then(() => tslib_1.__importStar(require('../../utils/archive')));
++        const { createRequest } = await Promise.resolve().then(() => tslib_1.__importStar(require('../../utils/http')));
++        const { downloadAndExtract } = await Promise.resolve().then(() => tslib_1.__importStar(require('../../utils/archive')));
+         this.e.log.info(`Downloading integration ${(0, color_1.input)(this.name)}`);
+         const tmpdir = path.resolve(os.tmpdir(), `ionic-integration-${this.name}`);
+         // TODO: etag
+@@ -54,9 +54,8 @@ class Integration extends __1.BaseIntegration {
+             await (0, utils_fs_1.remove)(tmpdir);
+         }
+         await (0, utils_fs_1.mkdirp)(tmpdir);
+-        const ws = tar.extract({ cwd: tmpdir });
+         const { req } = await createRequest('GET', this.archiveUrl, this.e.config.getHTTPConfig());
+-        await download(req, ws, {});
++        await downloadAndExtract(req, tmpdir, {});
+         const contents = await (0, utils_fs_1.readdirSafe)(tmpdir);
+         const blacklist = [];
+         debug(`Integration files downloaded to ${(0, color_1.strong)(tmpdir)} (files: ${contents.map(f => (0, color_1.strong)(f)).join(', ')})`);
+diff --git a/lib/utils/archive.js b/lib/utils/archive.js
+index 77e73f521e84907c84daae0db32dd9407102b2ab..88d9cf04c928de10232f6ce2b0b68c4d47099398 100644
+--- a/lib/utils/archive.js
++++ b/lib/utils/archive.js
+@@ -3,4 +3,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.tar = void 0;
+ const tslib_1 = require("tslib");
+ const tar = tslib_1.__importStar(require("tar"));
++const stream_1 = require("stream");
++const http_1 = require("./http");
++/** Extracts the archive that `req` downloads into the directory `cwd`. */
++async function downloadAndExtract(req, cwd, options) {
++    const archive = new stream_1.PassThrough();
++    await Promise.all([(0, http_1.download)(req, archive, options), tar.extract({ cwd, input: archive })]);
++}
++exports.downloadAndExtract = downloadAndExtract;
+ exports.tar = tar;
 diff --git a/lib/utils/npm.js b/lib/utils/npm.js
 index 640e88d400afdeef85b3859e02eaad97f5c29b9f..2ffa99aa9897f4832ca849dd4530d6c634402c66 100644
 --- a/lib/utils/npm.js
