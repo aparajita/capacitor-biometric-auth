@@ -101,7 +101,7 @@ public class AuthActivity extends AppCompatActivity {
           finishActivity(
             BiometryResultType.ERROR,
             errorCode,
-            (String) errorMessage
+            errorMessage.toString()
           );
         }
 

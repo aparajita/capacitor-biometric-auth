@@ -95,7 +95,7 @@ public class BiometricAuthNative extends Plugin {
 
   static {
     biometryNameMap = new HashMap<>();
-    biometryNameMap.put(BiometryType.NONE, "No Authentication");
+    // NONE is omitted, so that AuthActivity uses its default title.
     biometryNameMap.put(BiometryType.FINGERPRINT, "Fingerprint Authentication");
     biometryNameMap.put(BiometryType.FACE, "Face Authentication");
     biometryNameMap.put(BiometryType.IRIS, "Iris Authentication");

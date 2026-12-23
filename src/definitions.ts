@@ -129,12 +129,15 @@ export interface AuthenticateOptions {
   iosFallbackTitle?: string
 
   /**
-   * Title for the Android dialog. If not supplied, the system default is used.
+   * Title for the Android dialog. If not supplied, the name of the device's
+   * primary biometry type is used, for example "Fingerprint Authentication".
+   * If the device has no biometry, or this is an empty string, "Authenticate"
+   * is used.
    */
   androidTitle?: string
 
   /**
-   * Subtitle for the Android dialog. If not supplied, the system default is used.
+   * Subtitle for the Android dialog. If not supplied, no subtitle is shown.
    */
   androidSubtitle?: string
 
