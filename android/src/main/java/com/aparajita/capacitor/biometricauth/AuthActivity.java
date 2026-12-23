@@ -4,30 +4,19 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
-import java.util.concurrent.Executor;
+import androidx.core.content.ContextCompat;
 
 public class AuthActivity extends AppCompatActivity {
-
-  static boolean allowDeviceCredential;
 
   @SuppressLint("WrongConstant")
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.biometric_auth_activity);
-
-    Executor executor;
-
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-      executor = this.getMainExecutor();
-    } else {
-      executor = (command) -> new Handler(this.getMainLooper()).post(command);
-    }
 
     BiometricPrompt.PromptInfo.Builder builder =
       new BiometricPrompt.PromptInfo.Builder();
@@ -42,7 +31,7 @@ public class AuthActivity extends AppCompatActivity {
       BiometricManager.Authenticators.BIOMETRIC_WEAK
     );
 
-    allowDeviceCredential = intent.getBooleanExtra(
+    boolean allowDeviceCredential = intent.getBooleanExtra(
       BiometricAuthNative.DEVICE_CREDENTIAL,
       false
     );
@@ -90,7 +79,7 @@ public class AuthActivity extends AppCompatActivity {
     BiometricPrompt.PromptInfo promptInfo = builder.build();
     BiometricPrompt prompt = new BiometricPrompt(
       this,
-      executor,
+      ContextCompat.getMainExecutor(this),
       new BiometricPrompt.AuthenticationCallback() {
         @Override
         public void onAuthenticationError(
@@ -128,7 +117,7 @@ public class AuthActivity extends AppCompatActivity {
     String errorMessage
   ) {
     Intent intent = new Intent();
-    String prefix = BiometricAuthNative.RESULT_EXTRA_PREFIX;
+    String prefix = BiometricAuthNative.resultExtraPrefix(this);
 
     intent
       .putExtra(prefix + BiometricAuthNative.RESULT_TYPE, resultType.toString())

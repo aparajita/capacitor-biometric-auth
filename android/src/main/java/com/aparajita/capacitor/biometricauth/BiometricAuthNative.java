@@ -19,6 +19,7 @@ import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 @SuppressLint("RestrictedApi")
 @CapacitorPlugin(name = "BiometricAuthNative")
@@ -35,13 +36,10 @@ public class BiometricAuthNative extends Plugin {
   public static final String DEVICE_CREDENTIAL = "allowDeviceCredential";
   public static final String CONFIRMATION_REQUIRED =
     "androidConfirmationRequired";
-  // Error code when biometry is not recognized
-  public static final String BIOMETRIC_FAILURE = "authenticationFailed";
-  // Maps biometry error numbers to string error codes
+  // Maps BiometricPrompt.ERROR_* codes to string error codes
   private static final HashMap<Integer, String> biometryErrorCodeMap;
   private static final HashMap<BiometryType, String> biometryNameMap;
   private static final String INVALID_CONTEXT_ERROR = "invalidContext";
-  public static String RESULT_EXTRA_PREFIX;
 
   static {
     biometryErrorCodeMap = new HashMap<>();
@@ -101,7 +99,12 @@ public class BiometricAuthNative extends Plugin {
     biometryNameMap.put(BiometryType.IRIS, "Iris Authentication");
   }
 
-  private ArrayList<BiometryType> biometryTypes;
+  /**
+   * The result of an intent is supposed to have the package name as a prefix.
+   */
+  static String resultExtraPrefix(Context context) {
+    return context.getPackageName() + ".";
+  }
 
   private int getAuthenticatorFromCall(PluginCall call) {
     int authenticator = BiometricManager.Authenticators.BIOMETRIC_WEAK;
@@ -154,15 +157,13 @@ public class BiometricAuthNative extends Plugin {
       strongBiometryResult == BiometricManager.BIOMETRIC_SUCCESS
     );
 
-    biometryTypes = getDeviceBiometryTypes();
-    result.put("biometryType", biometryTypes.get(0).getType());
+    List<BiometryType> biometryTypes = getDeviceBiometryTypes();
+    result.put("biometryType", primaryBiometryType(biometryTypes).getType());
 
     JSArray returnTypes = new JSArray();
 
     for (BiometryType type : biometryTypes) {
-      if (type != BiometryType.NONE) {
-        returnTypes.put(type.getType());
-      }
+      returnTypes.put(type.getType());
     }
 
     result.put("biometryTypes", returnTypes);
@@ -228,8 +229,8 @@ public class BiometricAuthNative extends Plugin {
   }
 
   @NonNull
-  private ArrayList<BiometryType> getDeviceBiometryTypes() {
-    ArrayList<BiometryType> types = new ArrayList<>();
+  private List<BiometryType> getDeviceBiometryTypes() {
+    List<BiometryType> types = new ArrayList<>();
     PackageManager manager = getContext().getPackageManager();
 
     if (manager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) {
@@ -244,11 +245,12 @@ public class BiometricAuthNative extends Plugin {
       types.add(BiometryType.IRIS);
     }
 
-    if (types.isEmpty()) {
-      types.add(BiometryType.NONE);
-    }
-
     return types;
+  }
+
+  @NonNull
+  private static BiometryType primaryBiometryType(List<BiometryType> types) {
+    return types.isEmpty() ? BiometryType.NONE : types.get(0);
   }
 
   /**
@@ -256,24 +258,12 @@ public class BiometricAuthNative extends Plugin {
    */
   @PluginMethod
   public void internalAuthenticate(final PluginCall call) {
-    // If the user has not called checkBiometry() first, we need to get the list
-    // of supported biometry.
-    if (biometryTypes == null) {
-      biometryTypes = getDeviceBiometryTypes();
-    }
-
-    // The result of an intent is supposed to have the package name as a prefix.
-    RESULT_EXTRA_PREFIX = getContext().getPackageName() + ".";
-
     Intent intent = new Intent(getContext(), AuthActivity.class);
 
     // Pass the options to the activity.
-    String title = "";
-
-    // If no biometry is available, biometryTypes will be an empty list.
-    if (!biometryTypes.isEmpty()) {
-      title = biometryNameMap.get(biometryTypes.get(0));
-    }
+    String title = biometryNameMap.get(
+      primaryBiometryType(getDeviceBiometryTypes())
+    );
 
     intent.putExtra(TITLE, call.getString(TITLE, title));
     intent.putExtra(SUBTITLE, call.getString(SUBTITLE));
@@ -285,12 +275,10 @@ public class BiometricAuthNative extends Plugin {
     );
     intent.putExtra(BIOMETRIC_STRENGTH, getAuthenticatorFromCall(call));
 
-    if (call.getBoolean(CONFIRMATION_REQUIRED, true) != null) {
-      intent.putExtra(
-        CONFIRMATION_REQUIRED,
-        call.getBoolean(CONFIRMATION_REQUIRED, true)
-      );
-    }
+    intent.putExtra(
+      CONFIRMATION_REQUIRED,
+      call.getBoolean(CONFIRMATION_REQUIRED, true)
+    );
 
     startActivityForResult(call, intent, "authenticateResult");
   }
@@ -311,11 +299,12 @@ public class BiometricAuthNative extends Plugin {
 
     // Convert the string result type to an enum.
     Intent data = result.getData();
+    String prefix = resultExtraPrefix(getContext());
     String resultTypeName = null;
 
     if (data != null) {
       resultTypeName = data.getStringExtra(
-        RESULT_EXTRA_PREFIX + BiometricAuthNative.RESULT_TYPE
+        prefix + RESULT_TYPE
       );
     }
 
@@ -340,17 +329,15 @@ public class BiometricAuthNative extends Plugin {
     }
 
     int errorCode = data.getIntExtra(
-      RESULT_EXTRA_PREFIX + BiometricAuthNative.RESULT_ERROR_CODE,
+      prefix + RESULT_ERROR_CODE,
       0
     );
     String errorMessage = data.getStringExtra(
-      RESULT_EXTRA_PREFIX + BiometricAuthNative.RESULT_ERROR_MESSAGE
+      prefix + RESULT_ERROR_MESSAGE
     );
 
     switch (resultType) {
       case SUCCESS -> call.resolve();
-      // Biometry was successfully presented but was not recognized.
-      case FAILURE -> call.reject(errorMessage, BIOMETRIC_FAILURE);
       // The user cancelled, the system cancelled, or some error occurred.
       // If the user cancelled, errorMessage is the text of the "negative" button,
       // which is not especially descriptive.

@@ -40,4 +40,4 @@ All guards prevent real crashes from Android API requirements:
 - **Invalid result type**: Catches `IllegalArgumentException` from enum parsing
 - **System cancellation**: Handles `RESULT_CANCELED` from the system
 - **KeyguardManager null check**: Falls back to `deviceIsSecure = false`
-- **Empty biometryTypes check**: Guards `biometryNameMap.get()` call
+- **Empty biometry list**: `getDeviceBiometryTypes()` returns an empty list on a device with no biometry. Get the first type with `primaryBiometryType()`, never `get(0)`
