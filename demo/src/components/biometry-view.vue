@@ -2,20 +2,19 @@
 import {
   AndroidBiometryStrength,
   BiometricAuth,
+  BiometryError,
   BiometryErrorType,
   BiometryType,
   getBiometryName,
 } from '@aparajita/capacitor-biometric-auth'
 import type {
   AuthenticateOptions,
-  BiometryError,
   CheckBiometryResult,
 } from '@aparajita/capacitor-biometric-auth'
 import { version } from '@aparajita/capacitor-biometric-auth/package.json'
 import { Capacitor } from '@capacitor/core'
 import type { PluginListenerHandle } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
-import type { SelectCustomEvent } from '@ionic/core'
 import {
   alertController,
   IonButton,
@@ -47,37 +46,27 @@ import {
 
 interface BiometryTypeEntry {
   title: string
-  type: number
+  types: BiometryType[]
 }
 
-const biometryTypes: BiometryTypeEntry[] = [
-  {
-    title: 'None',
-    type: BiometryType.none,
-  },
-  {
-    title: 'Touch ID',
-    type: BiometryType.touchId,
-  },
-  {
-    title: 'Face ID',
-    type: BiometryType.faceId,
-  },
-  {
-    title: 'Fingerprint',
-    type: BiometryType.fingerprintAuthentication,
-  },
+const biometryTypeEntries: BiometryTypeEntry[] = [
+  { title: 'None', types: [] },
+  { title: 'Touch ID', types: [BiometryType.touchId] },
+  { title: 'Face ID', types: [BiometryType.faceId] },
+  { title: 'Fingerprint', types: [BiometryType.fingerprintAuthentication] },
   {
     title: 'Fingerprint + face',
-    type:
-      BiometryType.fingerprintAuthentication * 10 +
+    types: [
+      BiometryType.fingerprintAuthentication,
       BiometryType.faceAuthentication,
+    ],
   },
   {
     title: 'Fingerprint + iris',
-    type:
-      BiometryType.fingerprintAuthentication * 10 +
+    types: [
+      BiometryType.fingerprintAuthentication,
       BiometryType.irisAuthentication,
+    ],
   },
 ]
 /*
@@ -96,21 +85,18 @@ const biometry = ref<CheckBiometryResult>({
 })
 
 const options = reactive<AuthenticateOptions>({
-  reason: '',
-  cancelTitle: '',
-  iosFallbackTitle: '',
-  androidTitle: '',
-  androidSubtitle: '',
+  // The text options are omitted, not '', because the plugin acts differently
+  // for each: '' hides the iOS fallback button, for example.
   allowDeviceCredential: false,
   androidConfirmationRequired: false,
   androidBiometryStrength: AndroidBiometryStrength.weak,
 })
 
-const biometryType = ref(BiometryType.none)
+const biometryTypeEntry = ref(biometryTypeEntries[0])
 const onlyUseStrongBiometry = ref(false)
 const isEnrolled = ref(false)
 const deviceIsSecure = ref(false)
-let appListener: PluginListenerHandle
+let appListener: PluginListenerHandle | undefined
 
 const isNative = Capacitor.isNativePlatform()
 const isIOS = Capacitor.getPlatform() === 'ios'
@@ -133,10 +119,8 @@ const biometryName = computed(() => {
 
 const biometryNames = computed(() =>
   biometry.value.biometryTypes.length === 0
-    ? 'None'
-    : biometry.value.biometryTypes
-        .map((type) => getBiometryName(type))
-        .join('<br>'),
+    ? ['None']
+    : biometry.value.biometryTypes.map((type) => getBiometryName(type)),
 )
 
 const availableBiometry = computed(() => {
@@ -156,8 +140,6 @@ function updateBiometryInfo(info: CheckBiometryResult): void {
 }
 
 onBeforeMount(async () => {
-  updateBiometryInfo(await BiometricAuth.checkBiometry())
-
   try {
     appListener = await BiometricAuth.addResumeListener(updateBiometryInfo)
   } catch (error) {
@@ -165,6 +147,8 @@ onBeforeMount(async () => {
       console.error(error.message)
     }
   }
+
+  updateBiometryInfo(await BiometricAuth.checkBiometry())
 })
 
 onMounted(() => {
@@ -187,8 +171,12 @@ async function showAlert(message: string): Promise<void> {
   await alert.present()
 }
 
-async function showErrorAlert(error: BiometryError): Promise<void> {
-  await showAlert(`${error.message} [${error.code}].`)
+async function showErrorAlert(error: unknown): Promise<void> {
+  await showAlert(
+    error instanceof BiometryError
+      ? `${error.message} [${error.code}].`
+      : String(error),
+  )
 }
 
 async function onAuthenticate(): Promise<void> {
@@ -198,25 +186,12 @@ async function onAuthenticate(): Promise<void> {
     await BiometricAuth.authenticate(toRaw(options))
     await showAlert('Authorization successful!')
   } catch (error) {
-    // Someday TypeScript will let us type catch clauses...
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    await showErrorAlert(error as BiometryError)
+    await showErrorAlert(error)
   }
 }
 
-async function onSelectBiometry(
-  event: SelectCustomEvent<string>,
-): Promise<void> {
-  const type = Number(event.detail.value)
-
-  if (type > 10) {
-    const primary = Math.floor(type / 10) as BiometryType
-    const secondary = (type % 10) as BiometryType
-    await BiometricAuth.setBiometryType([primary, secondary])
-  } else {
-    await BiometricAuth.setBiometryType(type === 0 ? BiometryType.none : type)
-  }
-
+async function onSelectBiometry(): Promise<void> {
+  await BiometricAuth.setBiometryType(biometryTypeEntry.value.types)
   updateBiometryInfo(await BiometricAuth.checkBiometry())
 }
 
@@ -248,13 +223,20 @@ async function onSetDeviceIsSecure(): Promise<void> {
       </ion-toolbar>
     </ion-header>
 
-    <ion-content :scroll-y="true">
+    <ion-content
+      class="[--padding-bottom:var(--ion-safe-area-bottom)]"
+      :scroll-y="true"
+    >
       <ion-list lines="full">
         <ion-item>
           <ion-label>
             <h3 class="!text-sm">Supported biometry</h3>
-            <!-- eslint-disable-next-line vue/no-v-text-v-html-on-component,vue/no-v-html -->
-            <div v-html="biometryNames" />
+            <div
+              v-for="name in biometryNames"
+              :key="name"
+            >
+              {{ name }}
+            </div>
           </ion-label>
         </ion-item>
 
@@ -299,7 +281,7 @@ async function onSetDeviceIsSecure(): Promise<void> {
         <template v-if="!isNative">
           <ion-item>
             <ion-select
-              v-model="biometryType"
+              v-model="biometryTypeEntry"
               label="Biometry"
               class="[--padding-start:0px] max-w-full"
               interface="action-sheet"
@@ -307,9 +289,9 @@ async function onSetDeviceIsSecure(): Promise<void> {
               @ion-change="onSelectBiometry"
             >
               <ion-select-option
-                v-for="entry in biometryTypes"
-                :key="entry.type"
-                :value="entry.type"
+                v-for="entry in biometryTypeEntries"
+                :key="entry.title"
+                :value="entry"
               >
                 {{ entry.title }}
               </ion-select-option>

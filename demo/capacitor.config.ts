@@ -1,5 +1,3 @@
-// / <reference types="@capacitor/splash-screen" />
-
 import type { CapacitorConfig } from '@capacitor/cli'
 import { KeyboardResize } from '@capacitor/keyboard'
 
