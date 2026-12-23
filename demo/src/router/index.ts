@@ -6,6 +6,8 @@ import BiometryView from '../components/biometry-view.vue'
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
+    // typescript-eslint cannot type a .vue import
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     component: BiometryView,
   },
 ]

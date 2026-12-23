@@ -4,6 +4,7 @@ import { includeIgnoreFile } from '@eslint/compat'
 import js from '@eslint/js'
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments/configs'
 import {
+  configureVueProject,
   defineConfigWithVueTs,
   vueTsConfigs,
 } from '@vue/eslint-config-typescript'
@@ -22,6 +23,9 @@ import stylisticConfig from './eslint-stylistic-config.mjs'
 import typescriptConfig from './eslint-typescript-config.mjs'
 import unicornConfig from './eslint-unicorn-config.mjs'
 import vueConfig from './eslint-vue-config.mjs'
+
+// Otherwise the no-unsafe-* rules are turned off for every .ts and .vue file
+configureVueProject({ allowComponentTypeUnsafety: false })
 
 const defaultExport = defineConfigWithVueTs(
   includeIgnoreFile(path.resolve(import.meta.dirname, '../.gitignore')),

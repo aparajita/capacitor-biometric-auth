@@ -29,6 +29,8 @@ if (Capacitor.getPlatform() === 'web') {
   config.mode = 'ios'
 }
 
+// typescript-eslint cannot type a .vue import
+// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 const app = createApp(App).use(IonicVue, config).use(router)
 
 ;(async (): Promise<void> => {

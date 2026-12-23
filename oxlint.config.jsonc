@@ -61,7 +61,10 @@
     "eslint/array-callback-return": "error",
     "eslint/arrow-body-style": ["error", "as-needed"],
     "eslint/block-scoped-var": "error",
-    "eslint/class-methods-use-this": "error",
+    "eslint/class-methods-use-this": [
+      "error",
+      { "ignoreClassesWithImplements": "all" },
+    ],
     "eslint/curly": "error",
     "eslint/default-case": "error",
     "eslint/default-case-last": "error",
