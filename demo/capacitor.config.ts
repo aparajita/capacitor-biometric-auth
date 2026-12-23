@@ -9,6 +9,11 @@ const config: CapacitorConfig = {
   loggingBehavior: 'debug',
   server: {
     androidScheme: 'http',
+    errorPath: 'error.html',
+  },
+  android: {
+    // Matches cssTarget in vite.config.mjs. A WebView older than this shows errorPath.
+    minWebViewVersion: 89,
   },
   webDir: 'dist',
   plugins: {

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Biometry Demo</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding: 64px 24px;
+        background: #121212;
+        color: #fff;
+        font-family: sans-serif;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>The demo cannot start</h2>
+    <p>
+      On Android, the demo needs version 89 or later of Android System WebView.
+      <span id="version"></span>
+    </p>
+    <p>
+      Update Android System WebView from the Play Store, or use an emulator with
+      a newer version.
+    </p>
+
+    <!-- This page runs in WebViews that are too old for the app, so the script must be ES5. -->
+    <script>
+      var match = /Chrome\/(\d+)/.exec(navigator.userAgent)
+
+      if (match) {
+        document.getElementById('version').textContent =
+          'This device has version ' + match[1] + '.'
+      }
+
+      // For an old WebView, the splash screen plugin shows no splash screen. For any other
+      // load error, the splash screen covers this page until it is hidden.
+      if (window.Capacitor && window.Capacitor.nativePromise) {
+        window.Capacitor.nativePromise('SplashScreen', 'hide', {})
+      }
+    </script>
+  </body>
+</html>
