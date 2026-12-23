@@ -8,7 +8,6 @@ const configs = [
       'import-x': eslintPluginImportX,
     },
     rules: {
-      'import-x/export': 'error',
       'import-x/first': 'error',
       'import-x/no-absolute-path': [
         'error',
@@ -46,14 +45,6 @@ const configs = [
       'import-x/group-exports': 'off',
       'import-x/max-dependencies': 'off',
       'import-x/named': 'off',
-      'import-x/newline-after-import': [
-        'error',
-        {
-          count: 1,
-          exactCount: true,
-          considerComments: true,
-        },
-      ],
       'import-x/no-default-export': 'off',
       'import-x/no-deprecated': 'error',
       'import-x/no-dynamic-require': 'off',

@@ -66,15 +66,17 @@ const defaultExport = defineConfigWithVueTs(
     },
   },
   importConfig,
-  oxlint.buildFromOxlintConfigFile(
-    path.resolve(import.meta.dirname, '../oxlint.config.jsonc'),
-  ),
   stylisticConfig,
   typescriptConfig,
   unicornConfig,
 
-  // Vue-specific configuration, must come last before Prettier
+  // Vue-specific overrides
   vueConfig,
+
+  // Must follow every config that turns on rules, so that none runs twice
+  oxlint.buildFromOxlintConfigFile(
+    path.resolve(import.meta.dirname, '../oxlint.config.jsonc'),
+  ),
 
   // Prettier must be last
   prettier,
